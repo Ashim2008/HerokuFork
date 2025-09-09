@@ -84,9 +84,11 @@ else:
             if tuple(map(int, herokutl.__version__.split("."))) < (1, 1, 0):
                 raise ImportError
         except ImportError:
-            print("\U0001F504 Installing dependencies...")
-            deps()
-            restart()
+            # Skip dependency installation in Replit/Nix environment
+            if not os.environ.get("REPLIT_DEPLOYMENT") and "replit" not in os.environ.get("USER", "").lower():
+                print("\U0001F504 Installing dependencies...")
+                deps()
+                restart()
 
     try:
         from . import log
@@ -94,8 +96,10 @@ else:
         from . import main
     except ImportError as e:
         print(f"{str(e)}\n\U0001F504 Attempting dependencies installation... Just wait ⏱")
-        deps()
-        restart()
+        # Skip dependency installation in Replit/Nix environment
+        if not os.environ.get("REPLIT_DEPLOYMENT") and "replit" not in os.environ.get("USER", "").lower():
+            deps()
+            restart()
 
     if "HEROKU_DO_NOT_RESTART" in os.environ:
         del os.environ["HEROKU_DO_NOT_RESTART"]
@@ -107,7 +111,8 @@ else:
         with open(".requirements_hash", "r") as f:
             prev_hash = f.read().strip()
 
-    if prev_hash != get_file_hash("requirements.txt"):
+    # Skip dependency installation in Replit/Nix environment
+    if prev_hash != get_file_hash("requirements.txt") and not os.environ.get("REPLIT_DEPLOYMENT") and "replit" not in os.environ.get("USER", "").lower():
         print("\U0001F504 Detected changes in requirements.txt, updating dependencies...")
         deps()
         restart()
