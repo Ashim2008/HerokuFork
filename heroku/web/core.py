@@ -105,7 +105,9 @@ class Web(root.Web):
         self.runner = web.AppRunner(self.app)
         await self.runner.setup()
         self.port = os.environ.get("PORT", port)
-        site = web.TCPSite(self.runner, None, self.port)
+        # Bind to 0.0.0.0 for Replit environment compatibility
+        host = "0.0.0.0"
+        site = web.TCPSite(self.runner, host, self.port)
         self.proxypasser = proxypass.ProxyPasser(port=self.port)
         await site.start()
 

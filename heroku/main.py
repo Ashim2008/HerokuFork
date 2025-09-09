@@ -257,8 +257,13 @@ def gen_port(cfg: str = "port", no8080: bool = False) -> int:
     """
     Generates random free port in case of VDS.
     In case of Docker, also return 8080, as it's already exposed by default.
+    For Replit, always use port 5000.
     :returns: Integer value of generated port
     """
+    # Force port 5000 for Replit environment
+    if os.environ.get("REPLIT_DEPLOYMENT") or "replit" in os.environ.get("USER", "").lower():
+        return 5000
+    
     if "DOCKER" in os.environ and not no8080:
         return 8080
 
