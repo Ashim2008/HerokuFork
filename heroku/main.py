@@ -82,6 +82,8 @@ except ImportError:
 else:
     web_available = True
 
+from keep_alive import keep_alive
+
 BASE_DIR = (
     "/data"
     if "DOCKER" in os.environ
@@ -976,7 +978,11 @@ class Heroku:
             )
         )
 
-        await asyncio.gather(*[self.amain_wrapper(client) for client in self.clients])
+        # Запускаем heartbeat задачу вместе с основными клиентами
+        tasks = [self.amain_wrapper(client) for client in self.clients]
+        tasks.append(self._heartbeat())
+        
+        await asyncio.gather(*tasks)
 
     async def _shutdown_handler(self):
         for client in self.clients:
@@ -995,6 +1001,15 @@ class Heroku:
             if task is not asyncio.current_task():
                 task.cancel()
         self.loop.stop()
+
+    async def _heartbeat(self):
+        """Периодический heartbeat для поддержания активности"""
+        while True:
+            try:
+                await asyncio.sleep(300)  # 5 минут
+                logging.info("💓 Heartbeat - bot is alive")
+            except Exception as e:
+                logging.error(f"Heartbeat error: {e}")
 
     def main(self):
         """Main entrypoint"""
@@ -1025,4 +1040,5 @@ class Heroku:
 
 herokutl.extensions.html.CUSTOM_EMOJIS = not get_config_key("disable_custom_emojis")
 
+keep_alive()
 heroku = Heroku()
